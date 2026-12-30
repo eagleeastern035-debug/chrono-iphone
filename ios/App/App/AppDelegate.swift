@@ -88,7 +88,6 @@ class ChronoBridgePlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCenterD
     let identifier = "ChronoBridgePlugin"
     let jsName = "ChronoBridge"
     let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "requestPermissions", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setBadge", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "notify", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scheduleReminders", returnType: CAPPluginReturnPromise),
@@ -98,7 +97,8 @@ class ChronoBridgePlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCenterD
 
     private var pendingImportCall: CAPPluginCall?
 
-    @objc func requestPermissions(_ call: CAPPluginCall) {
+    // CAPPlugin 基类已声明 requestPermissions，这里必须 override 以请求通知权限
+    @objc override func requestPermissions(_ call: CAPPluginCall) {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
             call.resolve(["granted": granted])
         }
