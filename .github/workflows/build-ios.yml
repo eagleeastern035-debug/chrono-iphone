@@ -62,9 +62,15 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_STYLE=Manual \
             CODE_SIGN_IDENTITY="" \
-            CODE_SIGN_ENTITLEMENTS="" \
             build 2>&1 | tee xcodebuild.log
-          exit ${PIPESTATUS[0]}
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo "::group::编译报错摘要（前 40 行）"
+            grep -E "error:|FAILED|xcodebuild: ERROR" xcodebuild.log | head -40 || true
+            echo "::endgroup::"
+            echo "::error::Xcode 编译失败，请查看上方 error: 行或 build-log 附件"
+          fi
+          exit $status
 
       - name: 打包为未签名 IPA
         working-directory: ${{ steps.locate.outputs.root }}

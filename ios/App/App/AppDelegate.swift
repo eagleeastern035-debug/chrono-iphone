@@ -88,6 +88,7 @@ class ChronoBridgePlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCenterD
     let identifier = "ChronoBridgePlugin"
     let jsName = "ChronoBridge"
     let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "requestPermissions", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setBadge", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "notify", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scheduleReminders", returnType: CAPPluginReturnPromise),
@@ -199,7 +200,9 @@ class ChronoBridgePlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCenterD
         pendingImportCall = call
         DispatchQueue.main.async {
             guard let vc = self.presentingViewController() else { call.reject("无法打开文件选择器"); return }
-            let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.json], asCopy: true)
+            // UTType.json 需要 iOS 16+，工程部署目标为 iOS 15，改用 iOS 14+ 的扩展名构造
+            let jsonTypes = [UTType(filenameExtension: "json")].compactMap { $0 }
+            let picker = UIDocumentPickerViewController(forOpeningContentTypes: jsonTypes, asCopy: true)
             picker.delegate = self
             picker.allowsMultipleSelection = false
             picker.popoverPresentationController?.sourceView = vc.view
