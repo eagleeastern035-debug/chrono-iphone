@@ -1,0 +1,14 @@
+{
+	"appId": "com.chrono.studio",
+	"appName": "时序 Chrono",
+	"webDir": "www",
+	"bundledWebRuntime": false,
+	"ios": {
+		"contentInset": "automatic",
+		"allowsLinkPreview": false,
+		"backgroundColor": "#050a14"
+	},
+	"packageClassList": [
+		"ChronoBridgePlugin"
+	]
+}
